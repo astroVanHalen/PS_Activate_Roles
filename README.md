@@ -101,10 +101,7 @@ Get-AzRoleEligibilityScheduleInstance `
     } |
     Format-Table `
         PrincipalDisplayName,
-        PrincipalId,
-        PrincipalType,
-        Scope,
-        RoleDefinitionDisplayName,
+        Scope `
         -AutoSize
 ```
 
