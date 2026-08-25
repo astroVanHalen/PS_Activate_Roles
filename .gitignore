@@ -1,0 +1,31 @@
+# PowerShell
+*.ps1xml
+*.pfx
+*.p12
+*.cer
+*.pem
+*.key
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+config.psd1
+
+# Azure / authentication artifacts
+.azure/
+.azureProfile.json
+
+# Logs / output
+*.log
+output/
+logs/
+
+# PowerShell history
+ConsoleHost_history.txt
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
