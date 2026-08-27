@@ -70,10 +70,11 @@ param(
     # If omitted, every eligible Azure RBAC role is considered.
     [string[]]$RoleName,
 
-    # Requested activation duration.
-    # 8 hours is the requested/default value.
-    [ValidatePattern('^PT\d+H$')]
-    [string]$Duration = 'PT8H',
+# Requested activation duration.
+# 8 hours is the requested/default value.
+# Supports hours or minutes, e.g. PT8H, PT1H, PT30M.
+[ValidatePattern('^PT(\d+H|\d+M)$')]
+[string]$Duration = 'PT8H',
 
     # Optional PIM justification. Prompted for when activating if omitted.
     [string]$Justification,
@@ -375,6 +376,7 @@ else {
     Write-Host "Justification      : $Justification"
 }
 
+
 if ($Activate) {
     Write-Host "Mode               : ACTIVATE" -ForegroundColor Yellow
 }
@@ -610,31 +612,56 @@ if ([string]::IsNullOrWhiteSpace($Justification)) {
     } while ([string]::IsNullOrWhiteSpace($Justification))
 }
 
-$defaultDurationHours = [int]($Duration -replace '^PT' -replace 'H$')
+# ---------------------------------------------------------------------------
+# Prompt for activation duration
+# ---------------------------------------------------------------------------
+
+Write-Host ''
+Write-Host 'Activation duration' -ForegroundColor Cyan
+Write-Host 'Press Enter for the default of 8 hours.' -ForegroundColor Gray
+Write-Host 'Examples: 30m, 1h, 2h, 4h, 8h' -ForegroundColor Gray
 
 do {
-    $durationInput = Read-Host "Enter activation duration in hours [$defaultDurationHours]"
+    $durationInput = Read-Host 'Duration'
 
     if ([string]::IsNullOrWhiteSpace($durationInput)) {
-        $durationHours = $defaultDurationHours
+        $Duration = 'PT8H'
+        break
     }
-    elseif ($durationInput -match '^\d+$' -and [int]$durationInput -gt 0) {
-        $durationHours = [int]$durationInput
-    }
-    else {
-        $durationHours = $null
-        Write-Host 'Enter a positive whole number of hours.' -ForegroundColor Yellow
-    }
-} while ($null -eq $durationHours)
 
-$Duration = "PT${durationHours}H"
+    $durationInput = $durationInput.Trim().ToLower()
+
+    if ($durationInput -match '^(\d+)\s*(m|min|mins|minute|minutes)$') {
+        $Duration = "PT$($Matches[1])M"
+        break
+    }
+
+    if ($durationInput -match '^(\d+)\s*(h|hr|hrs|hour|hours)$') {
+        $Duration = "PT$($Matches[1])H"
+        break
+    }
+
+    if ($durationInput -match '^pt(\d+)(h|m)$') {
+        $Duration = "PT$($Matches[1])$($Matches[2].ToUpper())"
+        break
+    }
+
+    Write-Host ''
+    Write-Host "Invalid duration: '$durationInput'" -ForegroundColor Yellow
+    Write-Host 'Use examples such as 30m, 1h, 2h, or 8h.' -ForegroundColor Yellow
+    Write-Host ''
+} while ($true)
+
+# ---------------------------------------------------------------------------
+# Confirm activation
+# ---------------------------------------------------------------------------
 
 Write-Host ''
 Write-Host 'WARNING: This will submit PIM activation requests.' `
     -ForegroundColor Yellow
 
-Write-Host "Justification: $Justification"
-Write-Host "Requested duration: $Duration"
+Write-Host "Justification      : $Justification"
+Write-Host "Requested duration : $Duration"
 Write-Host ''
 
 $confirmation = Read-Host 'Type ACTIVATE to continue'
