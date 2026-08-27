@@ -41,7 +41,8 @@
 .EXAMPLE
     .\Activate-AzureRoles.ps1 -Activate
 
-    Activate all discovered eligible Azure RBAC roles for up to 8 hours.
+    Activate all discovered eligible Azure RBAC roles. The activation duration
+    is prompted for, with 8 hours as the default.
 
 .EXAMPLE
     .\Activate-AzureRoles.ps1 -Activate -RoleName "Contributor"
@@ -608,6 +609,25 @@ if ([string]::IsNullOrWhiteSpace($Justification)) {
         $Justification = Read-Host 'Enter PIM justification'
     } while ([string]::IsNullOrWhiteSpace($Justification))
 }
+
+$defaultDurationHours = [int]($Duration -replace '^PT' -replace 'H$')
+
+do {
+    $durationInput = Read-Host "Enter activation duration in hours [$defaultDurationHours]"
+
+    if ([string]::IsNullOrWhiteSpace($durationInput)) {
+        $durationHours = $defaultDurationHours
+    }
+    elseif ($durationInput -match '^\d+$' -and [int]$durationInput -gt 0) {
+        $durationHours = [int]$durationInput
+    }
+    else {
+        $durationHours = $null
+        Write-Host 'Enter a positive whole number of hours.' -ForegroundColor Yellow
+    }
+} while ($null -eq $durationHours)
+
+$Duration = "PT${durationHours}H"
 
 Write-Host ''
 Write-Host 'WARNING: This will submit PIM activation requests.' `

@@ -129,12 +129,18 @@ Activates all selected eligible roles:
 .\Activate-AzureRoles.ps1 -Activate
 ```
 
-The script prompts for a justification and confirmation before submitting activation requests.
+The script prompts for a justification, activation duration, and confirmation before submitting activation requests. The duration defaults to 8 hours; press Enter to accept it or enter a positive whole number of hours to change it.
 
 You can provide the justification directly:
 
 ```powershell
 .\Activate-AzureRoles.ps1 -Activate -Justification "Investigating an incident"
+```
+
+To provide the duration without using the prompt, use an ISO-8601 duration:
+
+```powershell
+.\Activate-AzureRoles.ps1 -Activate -Duration "PT2H"
 ```
 
 ### Activate Specific Roles
